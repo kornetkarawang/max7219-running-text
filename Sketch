@@ -1,0 +1,50 @@
+#include <MD_Parola.h> // Library untuk efek teks
+#include <MD_MAX72xx.h> // Library untuk komunikasi dengan MAX7219
+
+// --- Definisi Hardware (Sesuaikan dengan koneksi Anda) ---
+#define HARDWARE_TYPE MD_MAX72XX::FC16_HW // Tipe modul 4-in-1 (umumnya FC16)
+#define MAX_DEVICES 4 // Jumlah matriks 8x8 yang disusun (8x32 = 4 modul)
+#define CS_PIN 5 // Pin Chip Select (CS/LOAD) ESP32, biasanya GPIO 5
+#define CLK_PIN 18 // Pin Clock (CLK) ESP32
+#define DATA_PIN 23 // Pin Data (DIN) ESP32
+
+// Membuat objek Parola
+MD_Parola P = MD_Parola(HARDWARE_TYPE, CS_PIN, MAX_DEVICES);
+
+// Teks yang akan ditampilkan
+char runningText[] = "HELLO AMELIA | ESP32 IOT PROJECT ";
+
+void setup() {
+  Serial.begin(115200);
+  
+  // Inisialisasi library Parola
+  P.begin();
+  
+  // Mengatur kecerahan (0-15)
+  P.setIntensity(0); 
+
+  // Mengatur tampilan: 
+  // - PA_SCROLL_LEFT: Efek teks berjalan ke kiri
+  // - PA_SPEED: Kecepatan scroll (misal 50)
+  // - 0: Jeda sebelum efek dimulai (diabaikan untuk scroll)
+  P.setTextEffect(PA_SCROLL_LEFT, PA_SCROLL_LEFT);
+  P.setSpeed(50); 
+  
+  // Menempatkan teks ke dalam buffer Parola
+  P.displayScroll(runningText, PA_LEFT, PA_SCROLL_LEFT, 0);
+  
+  Serial.println("Running Text Siap!");
+}
+
+void loop() {
+  // Fungsi utama untuk mengelola tampilan dan animasi Parola
+  // Harus dipanggil secepat mungkin dalam loop
+  if (P.displayAnimate()) {
+    // Logika ini dijalankan setelah satu kali teks selesai berjalan
+    Serial.println("Teks Selesai, Mulai Lagi...");
+    
+    // Setel ulang dan tampilkan teks lagi
+    P.displayReset();
+    P.displayScroll(runningText, PA_LEFT, PA_SCROLL_LEFT, 0);
+  }
+}
